@@ -8,6 +8,7 @@
  * Nothing leaves the Freshservice site.
  */
 import { parsePasted, type PastedData } from './paste';
+import type { DeviceOption } from './hardware/extract';
 
 export function ticketIdFromPath(path = location.pathname): string {
   const m = /\/tickets\/(\d+)/.exec(path);
@@ -30,6 +31,7 @@ interface Requester {
 }
 interface Ticket {
   id?: number;
+  requester_id?: number;
   subject?: string;
   type?: string;
   requester?: Requester;
@@ -80,14 +82,66 @@ function toPasted(ref: string, t: Ticket): PastedData {
   };
 }
 
+/** The requester's id of the last ticket read (used to look up their assets). */
+let lastRequesterId = '';
+export const requesterIdOfLastTicket = () => lastRequesterId;
+
+interface Asset {
+  name?: string;
+  display_name?: string;
+  asset_tag?: string | null;
+  display_id?: number;
+  asset_type_name?: string;
+  ci_type_name?: string;
+  description?: string | null;
+}
+
+/**
+ * The assets "used by" this requester, from Freshservice's own JSON with the agent's session (read only).
+ * Tries the agent web app's endpoint, then the public API v2. Empty when nothing can be read.
+ */
+export async function readRequesterAssets(requesterId: string): Promise<DeviceOption[]> {
+  if (!requesterId) return [];
+  const filter = encodeURIComponent(`"user_id:${requesterId}"`);
+  for (const url of [`/api/_/assets?filter=${filter}`, `/api/v2/assets?filter=${filter}`]) {
+    try {
+      const r = await fetch(url, { credentials: 'same-origin', headers: { accept: 'application/json' } });
+      if (!r.ok) continue;
+      const j = await r.json();
+      const list = (j && (j.assets || j.config_items || (Array.isArray(j) ? j : null))) as Asset[] | null;
+      if (!list || !list.length) continue;
+      return list
+        .map((a) => {
+          const kind = `${a.asset_type_name || ''} ${a.ci_type_name || ''}`;
+          return {
+            name: String(a.name || a.display_name || a.asset_tag || '').trim(),
+            model: kind.trim(),
+            serial: '',
+            assetTag: String(a.asset_tag || ''),
+            className: kind.trim(),
+            computer: !kind.trim() || /laptop|notebook|computer|desktop|pc\b/i.test(kind),
+          };
+        })
+        .filter((d) => d.name);
+    } catch {
+      /* try the next endpoint */
+    }
+  }
+  return [];
+}
+
 /** The open ticket as pasted data, or null when nothing could be read. */
 export async function readTicketFromPage(): Promise<PastedData | null> {
+  lastRequesterId = '';
   const id = ticketIdFromPath();
   const text = (document.body && document.body.innerText) || '';
   if (id) {
     for (const url of [`/api/_/tickets/${id}?include=requester`, `/api/v2/tickets/${id}?include=requester`]) {
       const t = await getJson(url);
-      if (t && (t.requester?.name || t.requester?.first_name || t.requester?.email || t.requester?.primary_email)) return toPasted(reference(id, t, text), t);
+      if (t && (t.requester?.name || t.requester?.first_name || t.requester?.email || t.requester?.primary_email)) {
+        lastRequesterId = t.requester_id ? String(t.requester_id) : '';
+        return toPasted(reference(id, t, text), t);
+      }
     }
   }
   const p = parsePasted(text, { devicePrefixes: [] });

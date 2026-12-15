@@ -19,6 +19,10 @@ export const BRAND = {
   defaultLocation: 'Hoofddorp',
   /** Ticket-system addresses where the bookmark works and opens without a permission question ("*." = any subdomain). */
   serviceNowHosts: ['bluewater.freshservice.com'] as string[],
+  /** false = no SharePoint laptop list: laptops come from the ticket system's assets (Freshservice) instead. */
+  laptopList: false,
+  /** Asset list in the ticket system, opened by "Check in Freshservice". */
+  assetsUrl: 'https://bluewater.freshservice.com/cmdb/items',
   /** Address of the SharePoint laptop list ("Check in SharePoint"). TODO: add Bluewater's list. Empty = ask the user to set it. */
   laptopListUrl: '',
   /** Laptop names start with these prefixes (used to recognise device names in pasted text). Bluewater: plain numbers, no prefix. */

@@ -43,7 +43,9 @@ async function run(api) {
   await ctx.route(`${FD}/**`, (route) => {
     const u = new URL(route.request().url());
     if (u.pathname.startsWith('/api/')) {
-      if (api && u.pathname === '/api/_/tickets/48213') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ticket: { id: 48213, type: 'Service Request', subject: 'Laptop pickup', requester: { name: 'Sanne de Vries', email: 'sanne.devries@bluewater.example', mobile: '+31 6 1234 5678' } } }) });
+      if (api && u.pathname === '/api/_/tickets/48213') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ticket: { id: 48213, requester_id: 77, type: 'Service Request', subject: 'Laptop pickup', requester: { name: 'Sanne de Vries', email: 'sanne.devries@bluewater.example', mobile: '+31 6 1234 5678' } } }) });
+      if (api && u.pathname === '/api/_/assets' && u.searchParams.get('filter') === '"user_id:77"')
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ assets: [{ name: '104233', asset_tag: 'BW-104233', asset_type_name: 'Laptop' }, { name: '220871', asset_type_name: 'Monitor' }] }) });
       return route.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
     }
     return route.fulfill({ status: 200, contentType: 'text/html', body: TICKET_PAGE });
@@ -69,8 +71,12 @@ async function run(api) {
   check('ticket read automatically: requester name', vals.includes('Sanne de Vries'), vals.slice(0, 6).join(' | '));
   check('ticket read automatically: email', vals.includes('sanne.devries@bluewater.example'));
   check('ticket read automatically: reference #SR-48213', vals.includes('#SR-48213'), vals.join(' | '));
+  check('laptop from Freshservice assets → current device', vals.includes('104233'), vals.join(' | '));
   const text = await host.evaluate((h) => [...h.shadowRoot.children].filter((e) => e.tagName !== 'STYLE').map((e) => e.innerText || e.textContent).join('\n'));
   check('only the hardware form (no ServiceNow ticket tabs)', text.includes('Form type') && !/Contact User|Update Ticket|AI Assistant/.test(text));
+  check('lists the requester\'s assets to choose from', text.includes('104233') && text.includes('220871'));
+  check('no SharePoint laptop list for Bluewater', !/Load laptop list|SharePoint/.test(text));
+  check('"Check in Freshservice" button', text.includes('Check in Freshservice'));
   check('labels say Freshservice', /Freshservice/.test(text) && !/ServiceNow/.test(text));
   const sn = text.indexOf('ServiceNow'); if (sn >= 0) console.log('   ServiceNow at:', JSON.stringify(text.slice(Math.max(0, sn - 80), sn + 40)));
   await page.screenshot({ path: join(shots, 'freshservice-bookmark.png') });

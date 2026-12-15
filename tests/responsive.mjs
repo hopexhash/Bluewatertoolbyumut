@@ -114,7 +114,9 @@ for (const [name, w, h, touch] of SIZES) {
   await page.waitForTimeout(300);
   if (await app.getByRole('button', { name: L.skip }).isVisible().catch(() => false)) await app.getByRole('button', { name: L.skip }).click();
   await go('Hardware Forms');
-  await app.locator(`input[type=file][aria-label="${L.load}"]`).setInputFiles({ name: 'CMDB-Laptops.csv', mimeType: 'text/csv', buffer: Buffer.from(CSV) });
+  // Bluewater has no SharePoint laptop list (laptops come from Freshservice assets); load it only when the panel exists.
+  if (await app.locator(`input[type=file][aria-label="${L.load}"]`).count())
+    await app.locator(`input[type=file][aria-label="${L.load}"]`).setInputFiles({ name: 'CMDB-Laptops.csv', mimeType: 'text/csv', buffer: Buffer.from(CSV) });
   await page.waitForTimeout(300);
 
   for (const [label, id] of SECTIONS) {

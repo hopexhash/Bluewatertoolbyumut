@@ -9,7 +9,8 @@
 > (ServiceNow bookmarklet, Edge extension) are kept in the code but not used; their tests run with `npm run test:servicenow`.
 > **Favourites-bar bookmark for Freshservice:** `bookmark.html` — drag the button to the favourites bar, open a Freshservice ticket,
 > click it: the hardware form opens on the page and reads the ticket (requester, email, phone, ticket number) via the
-> agent's own Freshservice session, falling back to the page text. Works on `bluewater.freshservice.com` (`serviceNowHosts` in brand.ts).
+> agent's own Freshservice session, falling back to the page text. It also reads the requester's **assets** (used-by) and
+> fills in the laptop; there is no SharePoint laptop list for Bluewater (`laptopList: false` in brand.ts). Works on `bluewater.freshservice.com` (`serviceNowHosts` in brand.ts).
 
 A professional productivity overlay for ServiceNow agents, delivered as a **bookmarklet** (no Chrome/Edge extension).
 Open a ticket → click the bookmark → a floating, draggable toolkit appears, detects the ticket, generates work notes and

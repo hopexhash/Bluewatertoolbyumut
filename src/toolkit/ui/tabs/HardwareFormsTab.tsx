@@ -217,7 +217,7 @@ export function HardwareFormsTab() {
   const [askDevice, setAskDevice] = useState(false);
   const waitingForSharePoint = useRef(false);
   const checkInSharePoint = () => {
-    const url = hw.prefs.laptopListUrl || DEFAULT_LAPTOP_LIST_URL;
+    const url = BRAND.laptopList ? hw.prefs.laptopListUrl || DEFAULT_LAPTOP_LIST_URL : BRAND.assetsUrl;
     if (!url) {
       toast('info', 'Add the address of your SharePoint laptop list first', 'Paste it in the address box under "Find laptops automatically" in the Devices section.');
       return;
@@ -519,7 +519,7 @@ export function HardwareFormsTab() {
             icon={<Laptop size={18} />}
             actions={
               <Button size="sm" variant={form.currentDevice ? 'ghost' : 'secondary'} icon={<ExternalLink size={14} />} onClick={checkInSharePoint}>
-                {t('Check in SharePoint')}
+                {BRAND.laptopList ? t('Check in SharePoint') : t('Check in ServiceNow')}
               </Button>
             }
           >
@@ -527,7 +527,7 @@ export function HardwareFormsTab() {
               {field('currentDevice', 'Current device', <Laptop size={15} />, { optional: form.type === 'joiner' })}
               {field('newDevice', 'New device', <Laptop size={15} />, { optional: true, placeholder: form.type === 'leaver' ? 'Not needed for a leaver' : 'Type here' })}
             </div>
-            <LaptopListPanel hits={laptopHits} />
+            {BRAND.laptopList && <LaptopListPanel hits={laptopHits} />}
             {hw.devices.length > 0 && (
               <div className="mt-4">
                 <div className="tk-label">{t('Devices of this employee in ServiceNow')}</div>
@@ -764,7 +764,7 @@ function DevicePrompt({ initial, onSave, onClose, onReopen }: { initial: string;
       open
       onClose={onClose}
       title={t('What is the device name?')}
-      description={t('Type or paste the laptop number you found in SharePoint, e.g. 123456.')}
+      description={t('Type or paste the laptop number you found, e.g. 123456.')}
       footer={
         <>
           <Button onClick={onClose}>{t('Cancel')}</Button>

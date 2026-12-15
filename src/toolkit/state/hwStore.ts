@@ -1,4 +1,4 @@
-import { readTicketFromPage } from '../core/freshworks';
+import { readRequesterAssets, readTicketFromPage, requesterIdOfLastTicket } from '../core/freshworks';
 import { BRAND } from '../../shared/brand';
 import { create } from 'zustand';
 import { toIsoDate } from '../core/dates';
@@ -150,6 +150,19 @@ export const useHw = create<HwState>((set, get) => {
           }
           get().importFromPaste(p);
           set({ warnings: p.user?.name ? [] : ['The requester could not be read from this page. Please fill in the name and email.'] });
+          // The requester's laptop(s) from Freshservice's assets.
+          const assets = await readRequesterAssets(requesterIdOfLastTicket());
+          if (assets.length) {
+            const form = { ...get().form };
+            const first = assets.find((d) => d.computer) || assets[0];
+            if (!form.currentDevice && first) {
+              form.currentDevice = first.name;
+              form.fromServiceNow = { ...form.fromServiceNow, currentDevice: true };
+            }
+            persist(form);
+            storage.session.set('hw.devices', assets);
+            set({ form, devices: assets });
+          }
           const label = p.fields.number || p.user?.name || '';
           return { isServiceNow: false, table: 'freshservice_ticket', sysId: label || null, recordLabel: label, values: { name: p.user?.name }, description: p.description, devices: [], suggestedType: '', warnings: get().warnings } as HwExtract;
         } finally {
