@@ -188,6 +188,19 @@ function MiniBar({ controls }: { controls: WindowControls }) {
   );
 }
 
+/** Bookmark on the ticket page: reads the open ticket (again) into the hardware form. */
+function ReadTicketButton() {
+  const t = useT();
+  const importing = useHw((s) => s.importing);
+  return (
+    <span data-nodrag className="mr-1.5 shrink-0">
+      <Button variant="secondary" size="sm" loading={importing} onClick={() => useHw.getState().importFromServiceNow()} className="!h-9 !px-3.5">
+        {t('Read ticket')}
+      </Button>
+    </span>
+  );
+}
+
 /** One-click light/dark switch for the header (the "System" option stays in Settings). */
 function ThemeToggle() {
   const t = useT();
@@ -329,8 +342,9 @@ function Header({ controls, authorized }: { controls: WindowControls; authorized
         </Button>
       ) : (
       <div className="flex items-center gap-0.5">
-        {authorized && (
-          <IconButton label={t('Read the ticket again')} onClick={() => (hardwareOnly() ? useHw.getState().importFromServiceNow() : rescan())}>
+        {authorized && hardwareOnly() && <ReadTicketButton />}
+        {authorized && !hardwareOnly() && (
+          <IconButton label={t('Read the ticket again')} onClick={() => rescan()}>
             <RefreshCw size={17} className={cx(scanning && 'animate-spin')} />
           </IconButton>
         )}

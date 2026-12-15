@@ -77,6 +77,10 @@ async function run(api) {
   check('lists the requester\'s assets to choose from', text.includes('104233') && text.includes('220871'));
   check('no SharePoint laptop list for Bluewater', !/Load laptop list|SharePoint/.test(text));
   check('"Check in Freshservice" button', text.includes('Check in Freshservice'));
+  check('"Read ticket" button in the header', await host.getByRole('button', { name: 'Read ticket', exact: true }).isVisible());
+  await host.getByRole('button', { name: 'Read ticket', exact: true }).click();
+  await page.waitForTimeout(600);
+  check('"Read ticket" reads the ticket again', (await host.locator('input').evaluateAll((els) => els.map((e) => e.value))).includes('Sanne de Vries'));
   check('labels say Freshservice', /Freshservice/.test(text) && !/ServiceNow/.test(text));
   const sn = text.indexOf('ServiceNow'); if (sn >= 0) console.log('   ServiceNow at:', JSON.stringify(text.slice(Math.max(0, sn - 80), sn + 40)));
   await page.screenshot({ path: join(shots, 'freshservice-bookmark.png') });

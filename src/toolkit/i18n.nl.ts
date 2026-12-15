@@ -553,6 +553,7 @@ export const NL: Record<string, string> = {
   'Current device': 'Huidig apparaat',
   'Show menu': 'Menu tonen',
   'PDF saved': 'PDF opgeslagen',
+  'Read ticket': 'Ticket inlezen',
   'Check in ServiceNow': 'Controleer in ServiceNow',
   'Type or paste the laptop number you found, e.g. 123456.': 'Typ of plak het laptopnummer dat je hebt gevonden, bijv. 123456.',
   'No ticket was found on this page. Open a ticket in ServiceNow and try again — or fill in the form manually.': 'Op deze pagina is geen ticket gevonden. Open een ticket in ServiceNow en probeer het opnieuw — of vul het formulier zelf in.',
