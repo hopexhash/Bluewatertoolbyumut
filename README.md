@@ -11,6 +11,9 @@
 > click it: the hardware form opens on the page and reads the ticket (requester, email, phone, ticket number) via the
 > agent's own Freshservice session, falling back to the page text. It also reads the requester's **assets** (used-by) and
 > fills in the laptop; there is no SharePoint laptop list for Bluewater (`laptopList: false` in brand.ts). Works on `bluewater.freshservice.com` (`serviceNowHosts` in brand.ts).
+> **Replies:** reply templates (start empty, kept in the browser, export/import as JSON) with {placeholders} filled from
+> the ticket. On the ticket (bookmark) "Reply"/"Note" opens Freshservice's reply or note box and puts the text in —
+> it never sends; the agent always clicks Send / saves the note. In the web version templates are copied instead.
 
 A professional productivity overlay for ServiceNow agents, delivered as a **bookmarklet** (no Chrome/Edge extension).
 Open a ticket → click the bookmark → a floating, draggable toolkit appears, detects the ticket, generates work notes and
