@@ -1,3 +1,5 @@
+import { useHw } from '../toolkit/state/hwStore';
+import { decodeHandoff } from '../toolkit/core/handoff';
 /**
  * Standalone web version of the toolkit, for organisations that block bookmarklets.
  * Same React app, running as a normal web page: data comes in by pasting from
@@ -21,5 +23,13 @@ const section = new URLSearchParams(location.search).get('section');
 if (section && TAB_IDS.includes(section as TabId)) useStore.getState().setTab(section as TabId);
 // Hardware-only page: always start on the form.
 if (hardwareOnly() && section !== 'settings') useStore.getState().setTab('hardware');
+
+// A form handed over by the bookmark's "Open in a separate window" (#hw=…): take it over, then clean the address.
+const handoff = /^#hw=(.+)$/.exec(location.hash);
+if (handoff) {
+  const d = decodeHandoff(handoff[1]);
+  if (d) useHw.getState().loadHandoff(d.form, d.devices);
+  history.replaceState(null, '', location.pathname + location.search);
+}
 
 createRoot(document.getElementById('root')!).render(<App />);

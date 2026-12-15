@@ -147,8 +147,9 @@ export function drawHardwareForm(p: Painter, f: HwForm, m: Measure) {
   p.background(c.bg);
 
   // ── Header ─────────────────────────────────────────────
-  if (c.logoTile) p.roundRect(L - 4, 30, 106, 42, 6, { fill: '#ffffff' });
-  p.logo(L, 32, 98, 38);
+  // Wide box for the wide Bluewater wordmark.
+  if (c.logoTile) p.roundRect(L - 6, 28, 196, 46, 6, { fill: '#ffffff' });
+  p.logo(L, 32, 184, 38);
   const title = 'Hardware Asset Form';
   p.text(title, R - m(title, 19, 'b'), 52, 19, 'b', c.fg);
   const sub = `${DOC.company} · ${DOC.helpdesk}`;

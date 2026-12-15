@@ -81,9 +81,18 @@ async function run(api) {
   await host.getByRole('button', { name: 'Read ticket', exact: true }).click();
   await page.waitForTimeout(600);
   check('"Read ticket" reads the ticket again', (await host.locator('input').evaluateAll((els) => els.map((e) => e.value))).includes('Sanne de Vries'));
+  await page.screenshot({ path: join(shots, 'freshservice-bookmark.png') });
+  // Pop out: the form, filled in, in its own window
+  const [pop] = await Promise.all([ctx.waitForEvent('page'), host.getByRole('button', { name: 'Open in a separate window' }).click()]);
+  await pop.locator('#root').getByRole('radiogroup', { name: 'Form type' }).waitFor({ timeout: 15000 });
+  await pop.waitForTimeout(500);
+  const pv = await pop.locator('#root input').evaluateAll((els) => els.map((e) => e.value));
+  check('pop out: opens the form in a separate window, filled in', pv.includes('Sanne de Vries') && pv.includes('#SR-48213') && pv.includes('104233'), pv.slice(0, 7).join(' | '));
+  check('pop out: the data is removed from the address', !pop.url().includes('#hw='), pop.url());
+  await pop.screenshot({ path: join(shots, 'freshservice-popout.png') });
+  await pop.close();
   check('labels say Freshservice', /Freshservice/.test(text) && !/ServiceNow/.test(text));
   const sn = text.indexOf('ServiceNow'); if (sn >= 0) console.log('   ServiceNow at:', JSON.stringify(text.slice(Math.max(0, sn - 80), sn + 40)));
-  await page.screenshot({ path: join(shots, 'freshservice-bookmark.png') });
   await ctx.close();
 }
 

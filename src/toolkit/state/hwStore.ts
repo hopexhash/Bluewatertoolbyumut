@@ -57,6 +57,8 @@ interface HwState {
   importFromPaste(p: PastedData): void;
   manualEntry(): void;
   clear(): void;
+  /** Takes over a form handed over from another window ("pop out"). */
+  loadHandoff(form: HwForm, devices: DeviceOption[]): void;
   setPrefs(p: Partial<Prefs>): void;
 }
 
@@ -264,6 +266,12 @@ export const useHw = create<HwState>((set, get) => {
       persist(form);
       storage.session.remove('hw.devices');
       set({ form, devices: [], warnings: [], description: '', suggestedType: '', lastImport: null });
+    },
+    loadHandoff(form, devices) {
+      const merged = { ...fresh(get().prefs), ...form, theme: get().prefs.theme };
+      persist(merged);
+      storage.session.set('hw.devices', devices);
+      set({ form: merged, devices });
     },
     setPrefs(p) {
       const prefs = { ...get().prefs, ...p };

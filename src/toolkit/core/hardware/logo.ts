@@ -73,7 +73,7 @@ export async function renderLogo(pxW: number, pxH: number, customDataUrl?: strin
     await img.decode();
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, pxW, pxH);
-    const pad = pxH * 0.18;
+    const pad = pxH * 0.06;
     const s = Math.min((pxW - pad) / img.naturalWidth, (pxH - 2 * pad) / img.naturalHeight);
     const dw = img.naturalWidth * s;
     const dh = img.naturalHeight * s;

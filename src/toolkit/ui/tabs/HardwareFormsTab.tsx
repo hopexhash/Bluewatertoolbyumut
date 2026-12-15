@@ -94,7 +94,7 @@ function useLogo() {
   const [cv, setCv] = useState<HTMLCanvasElement | null>(null);
   useEffect(() => {
     let alive = true;
-    renderLogo(440, 168, logo).then((c) => alive && setCv(c));
+    renderLogo(920, 190, logo).then((c) => alive && setCv(c));
     return () => {
       alive = false;
     };
@@ -197,7 +197,7 @@ export function HardwareFormsTab() {
     }
     setBusy(true);
     try {
-      const lg = logo || (await renderLogo(440, 168, hw.prefs.logo));
+      const lg = logo || (await renderLogo(920, 190, hw.prefs.logo));
       const bytes = await buildHardwarePdf(form, lg);
       if (target) {
         await savePdfTo(target, bytes);

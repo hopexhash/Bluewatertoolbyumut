@@ -1,7 +1,8 @@
+import { encodeHandoff } from '../core/handoff';
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle, Check, CheckCircle2, ClipboardPen, FileText, Info, Maximize2, Minimize2, Minus, PhoneCall, RefreshCw,
-  Settings as SettingsIcon, Sparkles, Ticket, X, Laptop, Menu, PanelLeftClose, PanelLeftOpen, ArrowLeft, Eraser, Sun, Moon,
+  Settings as SettingsIcon, Sparkles, Ticket, X, Laptop, Menu, PanelLeftClose, PanelLeftOpen, ArrowLeft, Eraser, Sun, Moon, PictureInPicture2,
 } from 'lucide-react';
 import { getBoot, VERSION } from '../boot';
 import { useT } from '../i18n';
@@ -188,13 +189,32 @@ function MiniBar({ controls }: { controls: WindowControls }) {
   );
 }
 
+/** Bookmark: opens the hardware form, with what is filled in, in its own browser window. */
+function PopOutButton() {
+  const t = useT();
+  const toast = useStore((s) => s.toast);
+  const popOut = () => {
+    const base = getBoot().base;
+    if (!base) return toast('error', 'Could not open a separate window');
+    const { form, devices } = useHw.getState();
+    const w = window.open(`${base}hardware.html#hw=${encodeHandoff({ form, devices })}`, 'bluewater-hardware-form', 'popup,width=1280,height=900');
+    if (!w) return toast('error', 'Your browser blocked the separate window', 'Allow pop-ups for this site and try again.');
+    visibility.set(false);
+  };
+  return (
+    <IconButton label={t('Open in a separate window')} onClick={popOut}>
+      <PictureInPicture2 size={17} />
+    </IconButton>
+  );
+}
+
 /** Bookmark on the ticket page: reads the open ticket (again) into the hardware form. */
 function ReadTicketButton() {
   const t = useT();
   const importing = useHw((s) => s.importing);
   return (
     <span data-nodrag className="mr-1.5 shrink-0">
-      <Button variant="secondary" size="sm" loading={importing} onClick={() => useHw.getState().importFromServiceNow()} className="!h-9 !px-3.5">
+      <Button variant="primary" size="sm" loading={importing} onClick={() => useHw.getState().importFromServiceNow()} className="!h-9 !px-3.5">
         {t('Read ticket')}
       </Button>
     </span>
@@ -348,6 +368,7 @@ function Header({ controls, authorized }: { controls: WindowControls; authorized
             <RefreshCw size={17} className={cx(scanning && 'animate-spin')} />
           </IconButton>
         )}
+        {hardwareOnly() && !isStandalone() && <PopOutButton />}
         <IconButton label={t('Minimize')} onClick={controls.toggleMin}>
           <Minus size={18} />
         </IconButton>
