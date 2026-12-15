@@ -195,18 +195,21 @@ export function drawHardwareForm(p: Painter, f: HwForm, m: Measure) {
   }
   y += 4;
   const fields: [string, string][] = [
-    ['ID', f.employeeId],
+    ...(BRAND_INFO.employeeId ? ([['ID', f.employeeId]] as [string, string][]) : []),
     ['E-mail', f.email],
     ['Phone number (optional)', f.phone],
     [`${BRAND_INFO.ticketSystem} reference`, f.reference],
     ['Current device', f.currentDevice],
     ['New device', f.newDevice],
   ];
-  const fw = (W - 16) / 3;
   const fh = 36;
   fields.forEach(([label, value], i) => {
+    // Rows of three; a shorter last row spreads its boxes over the full width.
+    const row = Math.floor(i / 3);
+    const inRow = Math.min(3, fields.length - row * 3);
+    const fw = (W - 8 * (inRow - 1)) / inRow;
     const x = L + (i % 3) * (fw + 8);
-    const yy = y + Math.floor(i / 3) * (fh + 7);
+    const yy = y + row * (fh + 7);
     p.roundRect(x, yy, fw, fh, 6, { fill: c.panel });
     p.text(label.toUpperCase(), x + 10, yy + 13, 6.5, 'b', c.muted);
     if (value) {

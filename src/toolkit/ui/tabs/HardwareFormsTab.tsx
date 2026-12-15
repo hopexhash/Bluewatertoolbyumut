@@ -507,10 +507,12 @@ export function HardwareFormsTab() {
           <Card title={t('Employee')} icon={<User size={18} />}>
             <div className={cx('grid grid-cols-1 gap-4', twoCol && 'grid-cols-2')}>
               <div className={cx(twoCol && 'col-span-2')}>{field('name', 'Employee name', <User size={15} />)}</div>
-              {field('employeeId', 'Employee ID', <span className="text-micro font-semibold">ID</span>)}
+              {BRAND.employeeId && field('employeeId', 'Employee ID', <span className="text-micro font-semibold">ID</span>)}
               {field('email', 'Email', <span className="text-body">@</span>, { type: 'email' })}
               {field('phone', 'Phone number (optional)', <span className="text-help">☎</span>, { optional: true })}
-              {field('reference', 'ServiceNow reference', <span className="text-micro font-semibold">#</span>, { placeholder: 'e.g. #INC-123' })}
+              <div className={cx(twoCol && !BRAND.employeeId && 'col-span-2')}>
+                {field('reference', 'ServiceNow reference', <span className="text-micro font-semibold">#</span>, { placeholder: 'e.g. #INC-123' })}
+              </div>
             </div>
           </Card>
 

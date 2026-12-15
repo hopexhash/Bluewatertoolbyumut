@@ -157,6 +157,7 @@ for (const pg of ['hardware.html', 'app.html'])
     const v2 = await app.locator('input').evaluateAll((els) => els.map((e) => e.value));
     check(`${id}: Freshservice ticket pasted (#48213, Sanne de Vries)`, v2.includes('#48213') && v2.includes('Sanne de Vries'), v2.slice(0, 6).join(' | '));
 
+    check(`${id}: no Employee ID field (not used at Bluewater)`, (await app.getByRole('textbox', { name: lang === 'nl' ? 'Personeels-ID' : 'Employee ID' }).count()) === 0);
     // Location: Hoofddorp by default, Aberdeen one click away
     check(`${id}: location defaults to Hoofddorp`, (await app.getByRole('textbox', { name: lang === 'nl' ? 'Plaats' : 'Location' }).inputValue()) === 'Hoofddorp');
     await app.locator('[role=group] button', { hasText: 'Aberdeen' }).click();

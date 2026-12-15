@@ -15,6 +15,8 @@ export const BRAND = {
   department: 'OSS Support / IT Helpdesk',
   /** Places offered on the form (one click); the first is the default. Any other place can still be typed. */
   locations: ['Hoofddorp', 'Aberdeen'],
+  /** false = the form has no Employee ID field (Bluewater does not use it). */
+  employeeId: false,
   /** Default place on the form. */
   defaultLocation: 'Hoofddorp',
   /** Ticket-system addresses where the bookmark works and opens without a permission question ("*." = any subdomain). */

@@ -119,6 +119,9 @@ describe('PDF layout', () => {
     const lastArticleLine = Math.max(...texts.filter((t) => t.y < footerY - 2).map((t) => t.y));
     expect(lastArticleLine).toBeLessThan(footerY - 12); // stays above the footer rule
     expect(body.length).toBeGreaterThan(50);
+    // Bluewater: no Employee ID box on the form
+    expect(texts.some((t) => t.s === 'ID')).toBe(false);
+    expect(texts.some((t) => t.s === 'E-MAIL')).toBe(true);
   });
 });
 

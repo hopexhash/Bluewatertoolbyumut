@@ -172,7 +172,7 @@ export function validate(f: HwForm): Validation {
   const warnings: string[] = [];
   if (!f.type) errors.push('Choose the form type.');
   if (!f.name.trim()) errors.push('The employee name is missing.');
-  if (!f.employeeId.trim()) warnings.push('Employee ID is empty — it will be left blank on the form.');
+  if (BRAND.employeeId && !f.employeeId.trim()) warnings.push('Employee ID is empty — it will be left blank on the form.');
   if (!f.email.trim()) warnings.push('Email is empty — it will be left blank on the form.');
   if (!f.reference.trim()) warnings.push('ServiceNow reference is empty — it will be left blank on the form.');
   if (!f.currentDevice.trim() && f.type !== 'joiner' && f.type !== 'handed_out') warnings.push('Current device is empty — it will be left blank on the form.');
