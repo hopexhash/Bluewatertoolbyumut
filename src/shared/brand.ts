@@ -1,0 +1,24 @@
+/**
+ * Everything that is specific to the company using this toolkit lives here.
+ * Change these values (and nothing else) to adapt the toolkit to Bluewater's details.
+ */
+export const BRAND = {
+  /** Short company name used in the interface, e.g. "Bluewater Hardware Forms". */
+  name: 'Bluewater',
+  /** Name as written in the form's texts and articles (the Odido form used "ODIDO"). */
+  docName: 'Bluewater',
+  /** Full legal name, printed on the form (company line and signature box). TODO: confirm, e.g. "Bluewater … B.V.". */
+  legalName: 'Bluewater',
+  /** Where the company is based, used in "… residing in <place> …". Leave empty to leave that part out. TODO: confirm. */
+  residence: '',
+  /** Department printed on the form and in the signature box. */
+  department: 'OSS Support / IT Helpdesk',
+  /** Default place on the form. */
+  defaultLocation: 'The Hague',
+  /** Company ServiceNow address(es) that open without a permission question. TODO: add Bluewater's, e.g. "bluewater.service-now.com". */
+  serviceNowHosts: [] as string[],
+  /** Address of the SharePoint laptop list ("Check in SharePoint"). TODO: add Bluewater's list. Empty = ask the user to set it. */
+  laptopListUrl: '',
+  /** Laptop names start with these prefixes (used to recognise device names in pasted text). */
+  devicePrefixes: ['OLT'],
+};
