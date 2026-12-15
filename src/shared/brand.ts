@@ -16,7 +16,7 @@ export const BRAND = {
   /** Default place on the form. */
   defaultLocation: 'The Hague',
   /** Ticket-system addresses where the bookmark works and opens without a permission question ("*." = any subdomain). */
-  serviceNowHosts: ['*.freshdesk.com'] as string[],
+  serviceNowHosts: ['bluewater.freshservice.com'] as string[],
   /** Address of the SharePoint laptop list ("Check in SharePoint"). TODO: add Bluewater's list. Empty = ask the user to set it. */
   laptopListUrl: '',
   /** Laptop names start with these prefixes (used to recognise device names in pasted text). Bluewater: plain numbers, no prefix. */
@@ -24,9 +24,9 @@ export const BRAND = {
   /** Example device name shown in hints. */
   deviceExample: '123456',
   /** The ticket system the team works in. Every "ServiceNow" in the interface and on the form is shown as this. */
-  ticketSystem: 'Freshdesk',
+  ticketSystem: 'Freshservice',
   /** Example ticket reference shown in hints. */
-  ticketExample: '#12345',
+  ticketExample: '#INC-123',
   /** false = the ticket system has no ServiceNow-style data download: paste the copied ticket page only. */
   pasteViaDownload: false,
 };

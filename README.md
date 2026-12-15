@@ -4,12 +4,12 @@
 > **Company details live in one file: `src/shared/brand.ts`** (name, legal name, department, ServiceNow address,
 > SharePoint laptop list, device name prefixes). The Edge extension's ServiceNow addresses are in `extension/background.js`.
 > Website: https://hopexhash.github.io/Bluewatertoolbyumut/
-> Bluewater works in **Freshdesk**, not ServiceNow: the interface says Freshdesk (`ticketSystem` in brand.ts), the paste
-> window takes a copied Freshdesk ticket (Ctrl+A, Ctrl+C), and device names are plain numbers. The ServiceNow-only parts
+> Bluewater works in **Freshservice**, not ServiceNow: the interface says Freshservice (`ticketSystem` in brand.ts), the paste
+> window takes a copied Freshservice ticket (Ctrl+A, Ctrl+C), and device names are plain numbers. The ServiceNow-only parts
 > (ServiceNow bookmarklet, Edge extension) are kept in the code but not used; their tests run with `npm run test:servicenow`.
-> **Favourites-bar bookmark for Freshdesk:** `bookmark.html` — drag the button to the favourites bar, open a Freshdesk ticket,
+> **Favourites-bar bookmark for Freshservice:** `bookmark.html` — drag the button to the favourites bar, open a Freshservice ticket,
 > click it: the hardware form opens on the page and reads the ticket (requester, email, phone, ticket number) via the
-> agent's own Freshdesk session, falling back to the page text. Works on `*.freshdesk.com` (`serviceNowHosts` in brand.ts).
+> agent's own Freshservice session, falling back to the page text. Works on `bluewater.freshservice.com` (`serviceNowHosts` in brand.ts).
 
 A professional productivity overlay for ServiceNow agents, delivered as a **bookmarklet** (no Chrome/Edge extension).
 Open a ticket → click the bookmark → a floating, draggable toolkit appears, detects the ticket, generates work notes and

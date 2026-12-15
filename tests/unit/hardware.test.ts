@@ -122,11 +122,15 @@ describe('PDF layout', () => {
   });
 });
 
-describe('Freshdesk ticket text', () => {
-  it('reads the ticket number, requester and email from a copied Freshdesk ticket', () => {
+describe('Freshservice ticket text', () => {
+  it('reads the ticket number, requester and email from a copied ticket', () => {
     const p = parsePasted('Laptop pickup\n#48213\nRequester\nSanne de Vries\nEmail\nsanne.devries@bluewater.example\nStatus\nOpen\nGroup\nIT Support')!;
     expect(p.fields.number).toBe('#48213');
     expect(p.fields.affected_user).toBe('Sanne de Vries');
     expect(p.user?.email).toBe('sanne.devries@bluewater.example');
+  });
+  it('reads Freshservice ticket numbers (INC-123, SR-456)', () => {
+    expect(parsePasted('Laptop pickup\nSR-456\nRequester\nSanne de Vries')!.fields.number).toBe('#SR-456');
+    expect(parsePasted('Laptop broken INC-123 Requester: Jan')!.fields.number).toBe('#INC-123');
   });
 });

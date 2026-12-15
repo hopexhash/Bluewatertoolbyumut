@@ -282,11 +282,16 @@ function fromText(text: string): PastedData {
     }
   }
   if (!fields.number) {
+    // Freshservice style: "INC-123", "SR-456"
+    const m = /\b(INC|SR|CHN|CHG|PRB|REL)-(\d+)\b/.exec(text);
+    if (m) fields.number = `#${m[1]}-${m[2]}`;
+  }
+  if (!fields.number) {
     const m = TICKET_RE.exec(text);
     if (m) fields.number = m[0];
   }
   if (!fields.number) {
-    // Freshdesk style: "#12345"
+    // Plain "#12345"
     const m = /(?:^|[\s(\[])#\s?(\d{2,9})\b/.exec(text);
     if (m) fields.number = `#${m[1]}`;
   }

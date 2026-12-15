@@ -1,6 +1,6 @@
 /**
  * Bookmark install page for Bluewater: one button to drag onto the favourites bar.
- * The bookmark opens the hardware form on the Freshdesk ticket you have open and reads the ticket.
+ * The bookmark opens the hardware form on the Freshservice ticket you have open and reads the ticket.
  */
 import '@fontsource/inter/400.css';
 import '@fontsource/inter/500.css';

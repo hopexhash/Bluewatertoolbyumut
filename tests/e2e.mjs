@@ -332,7 +332,7 @@ const tk = (page) => page.locator('#bluewater-toolkit-host');
   check('hardware: RITM → requested for → employee', (await val('Employee name')) === 'Chloe Behr');
   check('hardware: employee ID from user record', (await val('Employee ID')) === 'ID080474');
   check('hardware: email from user record', (await val('Email')) === 'chloe.behr@bluewater.example');
-  check('hardware: ticket number as ServiceNow reference', (await val('Freshdesk reference')) === 'RITM0012345');
+  check('hardware: ticket number as ServiceNow reference', (await val('Freshservice reference')) === 'RITM0012345');
   check('hardware: current device = assigned computer', (await val('Current device')) === 'OLTfg1rj64');
   check('hardware: missing phone stays empty (never invented)', (await val('Phone number (optional)')) === '');
   check('hardware: form type suggested (not pre-selected) from request text', (await tk(page).getByRole('radio', { name: 'Leaver' }).textContent()).includes('Suggested') && (await tk(page).getByRole('radio', { name: 'Leaver' }).getAttribute('aria-checked')) === 'false');
@@ -425,7 +425,7 @@ const tk = (page) => page.locator('#bluewater-toolkit-host');
   await tk(page).locator('text=no access').first().waitFor({ timeout: 10000 });
   const name = await tk(page).getByRole('textbox', { name: 'Employee name', exact: true }).inputValue();
   const email = await tk(page).getByRole('textbox', { name: 'Email', exact: true }).inputValue();
-  const ref = await tk(page).getByRole('textbox', { name: 'Freshdesk reference', exact: true }).inputValue();
+  const ref = await tk(page).getByRole('textbox', { name: 'Freshservice reference', exact: true }).inputValue();
   check('hardware: REST blocked → reads the page by its labels (no fixed selectors)', name === 'Jan Jansen' && email === 'jan.jansen@bluewater.example', `${name} / ${email}`);
   check('hardware: ticket number from page title', ref === 'SCTASK0010001', ref);
   check('hardware: Swap Defect suggested from "screen broken"', (await tk(page).getByRole('radio', { name: 'Swap Defect' }).textContent()).includes('Suggested'));
@@ -467,7 +467,7 @@ const tk = (page) => page.locator('#bluewater-toolkit-host');
   check('standalone: (mock) REST API rejects browser tabs', rest.status() === 401);
 
   // Record → employee → notes
-  await app.getByRole('button', { name: 'Paste from Freshdesk' }).first().click();
+  await app.getByRole('button', { name: 'Paste from Freshservice' }).first().click();
   await app.getByRole('textbox', { name: 'ServiceNow address' }).fill(`${SN}/now/nav/ui/classic/params/target/sc_req_item.do%3Fsys_id%3D${RITM_ID}`);
   const href = await app.getByRole('link', { name: 'Download from ServiceNow' }).getAttribute('href');
   check('standalone: uses ServiceNow\'s own XML export (works with the normal login)', href === `${SN}/sc_req_item_list.do?XML&sysparm_query=sys_id%3D${RITM_ID}`, href);
@@ -494,7 +494,7 @@ const tk = (page) => page.locator('#bluewater-toolkit-host');
 
   // Hardware form: record → employee → devices
   await app.getByRole('button', { name: 'Hardware Forms' }).click();
-  await app.getByRole('button', { name: 'Paste from Freshdesk' }).nth(1).click();
+  await app.getByRole('button', { name: 'Paste from Freshservice' }).nth(1).click();
   await app.getByRole('textbox', { name: 'ServiceNow address' }).fill(`${SN}/sc_req_item.do?sys_id=${RITM_ID}`);
   await dropFile(await download(await app.getByRole('link', { name: 'Download from ServiceNow' }).getAttribute('href')));
   await dropFile(await download(await app.getByRole('link', { name: 'Download employee details' }).getAttribute('href')));
@@ -519,7 +519,7 @@ const tk = (page) => page.locator('#bluewater-toolkit-host');
   await app.getByRole('textbox', { name: 'Device name' }).fill('  OLTfg1rj64 ');
   await app.getByRole('textbox', { name: 'Device name' }).press('Enter');
   const hv = async (label) => (/device/i.test(label) ? app.getByRole('combobox', { name: label, exact: true }) : app.getByRole('textbox', { name: label, exact: true })).inputValue();
-  check('standalone: hardware form filled (name, ID, ticket, device)', (await hv('Employee name')) === 'Chloe Behr' && (await hv('Employee ID')) === 'ID080474' && (await hv('Freshdesk reference')) === 'RITM0012345' && (await hv('Current device')) === 'OLTfg1rj64', `${await hv('Employee ID')} / ${await hv('Current device')}`);
+  check('standalone: hardware form filled (name, ID, ticket, device)', (await hv('Employee name')) === 'Chloe Behr' && (await hv('Employee ID')) === 'ID080474' && (await hv('Freshservice reference')) === 'RITM0012345' && (await hv('Current device')) === 'OLTfg1rj64', `${await hv('Employee ID')} / ${await hv('Current device')}`);
   await app.getByRole('radio', { name: 'Leaver' }).click();
   const [dl] = await Promise.all([page.waitForEvent('download'), app.getByRole('button', { name: 'Generate PDF' }).first().click()]);
   check('standalone: hardware PDF downloaded', dl.suggestedFilename() === 'Chloe Behr - OLTfg1rj64.pdf', dl.suggestedFilename());
@@ -527,25 +527,25 @@ const tk = (page) => page.locator('#bluewater-toolkit-host');
   await page.screenshot({ path: join(shots, '12-standalone-hardware.png') });
 
   // A user record directly, pasted as text copied from the browser's XML viewer
-  await app.getByRole('button', { name: 'Paste from Freshdesk' }).nth(1).click();
-  await app.getByRole('textbox', { name: 'Pasted Freshdesk data' }).fill(`This XML file does not appear to have any style information associated with it. The document tree is shown below.\n<unload unload_date="2026-12-01"><sys_user action="INSERT_OR_UPDATE"><name>Peter Janse</name><user_name>ID070001</user_name><email>peter.janse@bluewater.example</email><sys_id>7f621998db2073003ef1e0a1ca961937</sys_id></sys_user></unload>`);
+  await app.getByRole('button', { name: 'Paste from Freshservice' }).nth(1).click();
+  await app.getByRole('textbox', { name: 'Pasted Freshservice data' }).fill(`This XML file does not appear to have any style information associated with it. The document tree is shown below.\n<unload unload_date="2026-12-01"><sys_user action="INSERT_OR_UPDATE"><name>Peter Janse</name><user_name>ID070001</user_name><email>peter.janse@bluewater.example</email><sys_id>7f621998db2073003ef1e0a1ca961937</sys_id></sys_user></unload>`);
   await app.getByRole('button', { name: 'Fill in', exact: true }).click();
   await page.waitForTimeout(300);
   check('standalone: user record pasted from the XML viewer', (await hv('Employee name')) === 'Peter Janse' && (await hv('Employee ID')) === 'ID070001');
   // Laptop name in copied page text
-  await app.getByRole('button', { name: 'Paste from Freshdesk' }).nth(1).click();
-  await app.getByRole('textbox', { name: 'Pasted Freshdesk data' }).fill('First name\nPeter\nLast name\nJanse\nEmployee number\nID090403\nEmail\npeter.janse@bluewater.example\nAssets\nOLTpj7k2m1 HP EliteBook 840 G10');
+  await app.getByRole('button', { name: 'Paste from Freshservice' }).nth(1).click();
+  await app.getByRole('textbox', { name: 'Pasted Freshservice data' }).fill('First name\nPeter\nLast name\nJanse\nEmployee number\nID090403\nEmail\npeter.janse@bluewater.example\nAssets\nOLTpj7k2m1 HP EliteBook 840 G10');
   await app.getByRole('button', { name: 'Fill in', exact: true }).click();
   await page.waitForTimeout(300);
   check('standalone: laptop name recognised in copied page text', (await hv('Current device')) === 'OLTpj7k2m1' && (await hv('Employee ID')) === 'ID090403');
   if (await app.getByRole('button', { name: 'Skip' }).isVisible().catch(() => false)) await app.getByRole('button', { name: 'Skip' }).click();
 
   // Fallback: plain page text
-  await app.getByRole('button', { name: 'Paste from Freshdesk' }).nth(1).click();
-  await app.getByRole('textbox', { name: 'Pasted Freshdesk data' }).fill('Requested Item\nNumber\nRITM0099999\nRequested for\nJan Jansen\nE-mail\njan.jansen@bluewater.example\nShort description\nNew starter laptop');
+  await app.getByRole('button', { name: 'Paste from Freshservice' }).nth(1).click();
+  await app.getByRole('textbox', { name: 'Pasted Freshservice data' }).fill('Requested Item\nNumber\nRITM0099999\nRequested for\nJan Jansen\nE-mail\njan.jansen@bluewater.example\nShort description\nNew starter laptop');
   await app.getByRole('button', { name: 'Fill in', exact: true }).click();
   await page.waitForTimeout(300);
-  check('standalone: plain copied page text also works', (await hv('Employee name')) === 'Jan Jansen' && (await hv('Freshdesk reference')) === 'RITM0099999');
+  check('standalone: plain copied page text also works', (await hv('Employee name')) === 'Jan Jansen' && (await hv('Freshservice reference')) === 'RITM0099999');
   check('standalone: never invents missing values', (await hv('Employee ID')) === '' && (await hv('Current device')) === '');
   // SharePoint laptop list (CSV export) → laptop found automatically
   const csv = join(shots, 'CMDB-Laptops.csv');

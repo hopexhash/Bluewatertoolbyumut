@@ -14,7 +14,7 @@ export const setStandalone = (v: boolean) => {
  * settings in the header. Used by app.html and hardware.html; toolkit.html keeps the full toolkit; the bookmarklet is not affected.
  */
 let hwOnly = false;
-export const hardwareOnly = () => hwOnly; // web pages via data-mode, the Freshdesk bookmarklet via main.tsx
+export const hardwareOnly = () => hwOnly; // web pages via data-mode, the Freshservice bookmarklet via main.tsx
 export const setHardwareOnly = (v: boolean) => {
   hwOnly = v;
 };

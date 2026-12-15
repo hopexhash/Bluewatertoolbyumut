@@ -1,4 +1,4 @@
-import { readFreshdeskTicket } from '../core/freshdesk';
+import { readTicketFromPage } from '../core/freshworks';
 import { BRAND } from '../../shared/brand';
 import { create } from 'zustand';
 import { toIsoDate } from '../core/dates';
@@ -137,19 +137,19 @@ export const useHw = create<HwState>((set, get) => {
 
     async importFromServiceNow() {
       if (get().importing) return null;
-      if (BRAND.ticketSystem === 'Freshdesk') {
-        // Bluewater: read the open Freshdesk ticket (bookmarklet on a Freshdesk page).
+      if (BRAND.ticketSystem !== 'ServiceNow') {
+        // Bluewater: read the open Freshservice ticket (bookmarklet on the Freshservice page).
         set({ importing: true });
         try {
-          const p = await readFreshdeskTicket();
+          const p = await readTicketFromPage();
           if (!p) {
-            set({ warnings: ['No ticket was found on this page. Open a ticket in Freshdesk and try again — or fill in the form manually.'] });
+            set({ warnings: ['No ticket was found on this page. Open a ticket in ServiceNow and try again — or fill in the form manually.'] });
             return null;
           }
           get().importFromPaste(p);
           set({ warnings: p.user?.name ? [] : ['The requester could not be read from this page. Please fill in the name and email.'] });
           const label = p.fields.number || p.user?.name || '';
-          return { isServiceNow: false, table: 'freshdesk_ticket', sysId: label || null, recordLabel: label, values: { name: p.user?.name }, description: p.description, devices: [], suggestedType: '', warnings: get().warnings } as HwExtract;
+          return { isServiceNow: false, table: 'freshservice_ticket', sysId: label || null, recordLabel: label, values: { name: p.user?.name }, description: p.description, devices: [], suggestedType: '', warnings: get().warnings } as HwExtract;
         } finally {
           set({ importing: false });
         }

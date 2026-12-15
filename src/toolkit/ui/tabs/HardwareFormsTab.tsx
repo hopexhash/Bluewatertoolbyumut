@@ -509,7 +509,7 @@ export function HardwareFormsTab() {
               {field('employeeId', 'Employee ID', <span className="text-micro font-semibold">ID</span>)}
               {field('email', 'Email', <span className="text-body">@</span>, { type: 'email' })}
               {field('phone', 'Phone number (optional)', <span className="text-help">☎</span>, { optional: true })}
-              {field('reference', 'ServiceNow reference', <span className="text-micro font-semibold">#</span>, { placeholder: 'e.g. #12345' })}
+              {field('reference', 'ServiceNow reference', <span className="text-micro font-semibold">#</span>, { placeholder: 'e.g. #INC-123' })}
             </div>
           </Card>
 

@@ -36,7 +36,7 @@ function openSection(section?: string) {
 
 function mount(): Api {
   registerFonts();
-  // Bluewater works in Freshdesk: the bookmarklet opens just the hardware form on the Freshdesk page.
+  // Bluewater works in Freshservice: the bookmarklet opens just the hardware form on the Freshservice page.
   if (BRAND.ticketSystem !== 'ServiceNow') {
     setHardwareOnly(true);
     useStore.getState().setTab('hardware');
