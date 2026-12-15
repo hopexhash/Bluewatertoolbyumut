@@ -157,6 +157,13 @@ for (const pg of ['hardware.html', 'app.html'])
     const v2 = await app.locator('input').evaluateAll((els) => els.map((e) => e.value));
     check(`${id}: Freshservice ticket pasted (#48213, Sanne de Vries)`, v2.includes('#48213') && v2.includes('Sanne de Vries'), v2.slice(0, 6).join(' | '));
 
+    // Location: Hoofddorp by default, Aberdeen one click away
+    check(`${id}: location defaults to Hoofddorp`, (await app.getByRole('textbox', { name: lang === 'nl' ? 'Plaats' : 'Location' }).inputValue()) === 'Hoofddorp');
+    await app.locator('[role=group] button', { hasText: 'Aberdeen' }).click();
+    check(`${id}: Aberdeen in one click`, (await app.getByRole('textbox', { name: lang === 'nl' ? 'Plaats' : 'Location' }).inputValue()) === 'Aberdeen');
+    await app.locator('[role=group] button', { hasText: 'Hoofddorp' }).click();
+    check(`${id}: favicon is the Bluewater icon`, (await page.locator('link[rel="icon"]').first().getAttribute('href')) === 'favicon.png');
+
     // Switch language from the header
     await app.getByRole('radio', { name: T.lang, exact: true }).click();
     const other = L[lang === 'nl' ? 'en' : 'nl'];

@@ -1,3 +1,4 @@
+import { BRAND } from '../../../shared/brand';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle, ArrowUpCircle, Check, CheckCircle2, CloudDownload, Download, Eraser, FileDown, ImagePlus, Laptop, Maximize2, MapPin, Package, PackageCheck, PenLine,
@@ -589,7 +590,22 @@ export function HardwareFormsTab() {
           <Card title={t('Place, date & signatures')} icon={<MapPin size={18} />} description={t('The signature fields stay empty so both parties can sign.')}>
             <div className={cx('grid grid-cols-1 gap-4', twoCol && 'grid-cols-2')}>
               <Field label={t('Location')}>
-                <Input value={form.location} onChange={(e) => hw.patch({ location: e.target.value })} />
+                {/* One click for the usual places; the choice is remembered for the next form. Others can be typed. */}
+                <div role="group" aria-label={t('Location')} className="mb-2 flex flex-wrap gap-2">
+                  {BRAND.locations.map((loc) => (
+                    <Pill
+                      key={loc}
+                      on={form.location === loc}
+                      onClick={() => {
+                        hw.patch({ location: loc });
+                        hw.setPrefs({ location: loc });
+                      }}
+                    >
+                      {loc}
+                    </Pill>
+                  ))}
+                </div>
+                <Input value={form.location} onChange={(e) => hw.patch({ location: e.target.value })} aria-label={t('Location')} />
               </Field>
               <Field label={t('Date')}>
                 <Input type="date" value={form.date} onChange={(e) => hw.patch({ date: e.target.value })} />

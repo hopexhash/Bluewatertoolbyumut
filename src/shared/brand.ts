@@ -13,8 +13,10 @@ export const BRAND = {
   residence: '',
   /** Department printed on the form and in the signature box. */
   department: 'OSS Support / IT Helpdesk',
+  /** Places offered on the form (one click); the first is the default. Any other place can still be typed. */
+  locations: ['Hoofddorp', 'Aberdeen'],
   /** Default place on the form. */
-  defaultLocation: 'The Hague',
+  defaultLocation: 'Hoofddorp',
   /** Ticket-system addresses where the bookmark works and opens without a permission question ("*." = any subdomain). */
   serviceNowHosts: ['bluewater.freshservice.com'] as string[],
   /** Address of the SharePoint laptop list ("Check in SharePoint"). TODO: add Bluewater's list. Empty = ask the user to set it. */

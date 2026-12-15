@@ -69,6 +69,8 @@ const repName = () => {
 export const DEFAULT_LAPTOP_LIST_URL = BRAND.laptopListUrl;
 const loadPrefs = (): Prefs => {
   const p: Prefs = { location: BRAND.defaultLocation, theme: 'light', logo: null, devicePrefixes: [...BRAND.devicePrefixes], laptopListUrl: '', ...storage.get<Partial<Prefs>>('hw.prefs', {}) };
+  // "The Hague" was the default copied from the Odido version; Bluewater's default replaces it.
+  if (!p.location || p.location === 'The Hague') p.location = BRAND.defaultLocation;
   return { ...p, laptopListUrl: p.laptopListUrl || DEFAULT_LAPTOP_LIST_URL };
 };
 const fresh = (prefs: Prefs): HwForm => ({ ...emptyForm(today(), repName()), location: prefs.location, theme: prefs.theme });
@@ -79,7 +81,7 @@ export const useHw = create<HwState>((set, get) => {
   const persist = (form: HwForm) => storage.session.set('hw.form', form);
   return {
     // The form follows the saved colour preference (light by default).
-    form: saved ? { ...fresh(prefs), ...saved, theme: prefs.theme } : fresh(prefs),
+    form: saved ? { ...fresh(prefs), ...saved, theme: prefs.theme, ...(saved.location === 'The Hague' ? { location: prefs.location } : {}) } : fresh(prefs),
     devices: storage.session.get<DeviceOption[]>('hw.devices', []),
     description: '',
     suggestedType: '',
