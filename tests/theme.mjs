@@ -14,8 +14,8 @@ mkdirSync(shots, { recursive: true });
 const HOST = 'https://toolkit.test/itsm/';
 const LANG = process.env.TK_LANG === 'en' ? 'en' : 'nl';
 const L = {
-  nl: { paste: 'Plakken uit ServiceNow', pasted: 'Geplakte ServiceNow-gegevens', fill: 'Invullen', skip: 'Overslaan', more: 'Meer', dark: 'Donker', sections: ['Ticket', 'Contact opnemen', 'Ticket bijwerken', 'Sjablonen', 'AI-assistent', 'Hardwareformulieren', 'Instellingen'], moreSections: ['Sjablonen', 'AI-assistent', 'Instellingen'] },
-  en: { paste: 'Paste from ServiceNow', pasted: 'Pasted ServiceNow data', fill: 'Fill in', skip: 'Skip', more: 'More', dark: 'Dark', sections: ['Ticket', 'Contact User', 'Update Ticket', 'Templates', 'AI Assistant', 'Hardware Forms', 'Settings'], moreSections: ['Templates', 'AI Assistant', 'Settings'] },
+  nl: { paste: 'Plakken uit Freshdesk', pasted: 'Geplakte Freshdesk-gegevens', fill: 'Invullen', skip: 'Overslaan', more: 'Meer', dark: 'Donker', sections: ['Ticket', 'Contact opnemen', 'Ticket bijwerken', 'Sjablonen', 'AI-assistent', 'Hardwareformulieren', 'Instellingen'], moreSections: ['Sjablonen', 'AI-assistent', 'Instellingen'] },
+  en: { paste: 'Paste from Freshdesk', pasted: 'Pasted Freshdesk data', fill: 'Fill in', skip: 'Skip', more: 'More', dark: 'Dark', sections: ['Ticket', 'Contact User', 'Update Ticket', 'Templates', 'AI Assistant', 'Hardware Forms', 'Settings'], moreSections: ['Templates', 'AI Assistant', 'Settings'] },
 }[LANG];
 const problems = [];
 const results = [];

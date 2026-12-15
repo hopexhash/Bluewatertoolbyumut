@@ -1,4 +1,5 @@
 import { BRAND } from '../../../shared/brand';
+import { BRAND_LOGO } from '../../../shared/brandLogo';
 /**
  * Default Bluewater mark (a blue circle with two waves) + the company name from brand.ts, drawn on a
  * canvas so it can be used in the preview and embedded in the PDF. An official logo image can be uploaded
@@ -65,10 +66,21 @@ export async function renderLogo(pxW: number, pxH: number, customDataUrl?: strin
       /* fall back to the default wordmark */
     }
   }
+  // Default: the Bluewater logo image (contained, left-aligned on white).
   try {
-    await document.fonts?.load('600 40px "ITSMTK Inter"');
+    const img = new Image();
+    img.src = BRAND_LOGO.src;
+    await img.decode();
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, pxW, pxH);
+    const pad = pxH * 0.18;
+    const s = Math.min((pxW - pad) / img.naturalWidth, (pxH - 2 * pad) / img.naturalHeight);
+    const dw = img.naturalWidth * s;
+    const dh = img.naturalHeight * s;
+    ctx.drawImage(img, 0, (pxH - dh) / 2, dw, dh);
+    return cv;
   } catch {
-    /* draw with a fallback font */
+    /* fall back to the drawn mark */
   }
   drawDefaultLogo(ctx, pxW, pxH);
   return cv;

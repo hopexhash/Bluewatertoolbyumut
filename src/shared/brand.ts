@@ -19,6 +19,14 @@ export const BRAND = {
   serviceNowHosts: [] as string[],
   /** Address of the SharePoint laptop list ("Check in SharePoint"). TODO: add Bluewater's list. Empty = ask the user to set it. */
   laptopListUrl: '',
-  /** Laptop names start with these prefixes (used to recognise device names in pasted text). */
-  devicePrefixes: ['OLT'],
+  /** Laptop names start with these prefixes (used to recognise device names in pasted text). Bluewater: plain numbers, no prefix. */
+  devicePrefixes: [] as string[],
+  /** Example device name shown in hints. */
+  deviceExample: '123456',
+  /** The ticket system the team works in. Every "ServiceNow" in the interface and on the form is shown as this. */
+  ticketSystem: 'Freshdesk',
+  /** Example ticket reference shown in hints. */
+  ticketExample: '#12345',
+  /** false = the ticket system has no ServiceNow-style data download: paste the copied ticket page only. */
+  pasteViaDownload: false,
 };

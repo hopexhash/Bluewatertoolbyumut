@@ -508,7 +508,7 @@ export function HardwareFormsTab() {
               {field('employeeId', 'Employee ID', <span className="text-micro font-semibold">ID</span>)}
               {field('email', 'Email', <span className="text-body">@</span>, { type: 'email' })}
               {field('phone', 'Phone number (optional)', <span className="text-help">☎</span>, { optional: true })}
-              {field('reference', 'ServiceNow reference', <span className="text-micro font-semibold">#</span>, { placeholder: 'e.g. RITM0012345' })}
+              {field('reference', 'ServiceNow reference', <span className="text-micro font-semibold">#</span>, { placeholder: 'e.g. #12345' })}
             </div>
           </Card>
 
@@ -747,7 +747,7 @@ function DevicePrompt({ initial, onSave, onClose, onReopen }: { initial: string;
       open
       onClose={onClose}
       title={t('What is the device name?')}
-      description={t('Type or paste the laptop name you found in SharePoint, e.g. OLT-753X362.')}
+      description={t('Type or paste the laptop number you found in SharePoint, e.g. 123456.')}
       footer={
         <>
           <Button onClick={onClose}>{t('Cancel')}</Button>
@@ -766,7 +766,7 @@ function DevicePrompt({ initial, onSave, onClose, onReopen }: { initial: string;
       >
         <Field label={t('Current device')}>
           <div className="flex gap-2">
-            <Input ref={ref} value={v} onChange={(e) => setV(e.target.value)} placeholder="OLT-…" aria-label={t('Device name')} autoComplete="off" spellCheck={false} />
+            <Input ref={ref} value={v} onChange={(e) => setV(e.target.value)} placeholder="123456" aria-label={t('Device name')} autoComplete="off" spellCheck={false} />
             <Button variant="secondary" icon={<ClipboardPaste size={15} />} onClick={paste}>
               {t('Paste')}
             </Button>

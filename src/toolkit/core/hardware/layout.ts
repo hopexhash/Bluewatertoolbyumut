@@ -1,3 +1,4 @@
+import { BRAND as BRAND_INFO } from '../../../shared/brand';
 import { regular, semibold, type PdfFont } from './pdfFonts';
 import { DOC, FORM_TYPES, isSwap, ITEMS, longDate, REASONS, type HwForm } from './model';
 
@@ -45,7 +46,7 @@ export const PALETTES: Record<HwForm['theme'], Palette> = {
   },
 };
 /** Brand colours (blues), used for the header bar. */
-const BRAND = ['#8fdcf7', '#5cc6f2', '#3aa4ea', '#2f7fe0', '#2a5fd8', '#354fe8'];
+const BRAND = ['#9cc4f2', '#5a8fdc', '#2a66c4', '#0b4aa8', '#00328f'];
 
 /**
  * Text measuring from Inter's own character widths, so the preview and the PDF wrap text identically.
@@ -196,7 +197,7 @@ export function drawHardwareForm(p: Painter, f: HwForm, m: Measure) {
     ['ID', f.employeeId],
     ['E-mail', f.email],
     ['Phone number (optional)', f.phone],
-    ['ServiceNow reference', f.reference],
+    [`${BRAND_INFO.ticketSystem} reference`, f.reference],
     ['Current device', f.currentDevice],
     ['New device', f.newDevice],
   ];

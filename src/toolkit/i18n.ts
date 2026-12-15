@@ -1,3 +1,4 @@
+import { BRAND } from '../shared/brand';
 import { useStore } from './state/store';
 import { NL } from './i18n.nl';
 
@@ -19,6 +20,8 @@ export function defaultUiLang(): UiLang {
 export function translate(lang: UiLang, text: string, vars?: Record<string, string | number>): string {
   let out = lang === 'nl' ? NL[text] ?? text : text;
   if (vars) for (const k of Object.keys(vars)) out = out.split(`{${k}}`).join(String(vars[k]));
+  // This copy works with another ticket system: name it wherever the texts say "ServiceNow".
+  if (BRAND.ticketSystem !== 'ServiceNow') out = out.replace(/ServiceNow/g, BRAND.ticketSystem);
   return out;
 }
 

@@ -13,8 +13,8 @@ const shots = join(here, 'screenshots', 'hardware-page');
 mkdirSync(shots, { recursive: true });
 const HOST = 'https://toolkit.test/itsm/';
 const L = {
-  nl: { title: 'Soort formulier', settings: 'Instellingen', back: 'Terug naar het hardwareformulier', paste: 'Plakken uit ServiceNow', pasted: 'Geplakte ServiceNow-gegevens', fill: 'Invullen', lang: 'English', pdf: 'PDF maken' },
-  en: { title: 'Form type', settings: 'Settings', back: 'Back to the hardware form', paste: 'Paste from ServiceNow', pasted: 'Pasted ServiceNow data', fill: 'Fill in', lang: 'Nederlands', pdf: 'Generate PDF' },
+  nl: { title: 'Soort formulier', settings: 'Instellingen', back: 'Terug naar het hardwareformulier', paste: 'Plakken uit Freshdesk', pasted: 'Geplakte Freshdesk-gegevens', fill: 'Invullen', lang: 'English', pdf: 'PDF maken' },
+  en: { title: 'Form type', settings: 'Settings', back: 'Back to the hardware form', paste: 'Paste from Freshdesk', pasted: 'Pasted Freshdesk data', fill: 'Fill in', lang: 'Nederlands', pdf: 'Generate PDF' },
 };
 const PASTE = 'Requested Item\nNumber\nRITM0012345\nRequested for\nPeter Janse\nE-mail\npeter.janse@bluewater.example\nShort description\nVervanging laptop\nState\nIn Progress';
 const SIZES = [['android-360', 360, 780], ['iphone-402', 402, 874], ['tablet-768', 768, 1024], ['laptop-1366', 1366, 768], ['desktop-1920', 1920, 1080]];
@@ -148,6 +148,14 @@ for (const pg of ['hardware.html', 'app.html'])
       await page.waitForTimeout(600);
       check(`${id}: cancelling "Save as" saves nothing`, (await page.evaluate(() => window.__saved)) === 0 && !downloaded);
     }
+
+    // A copied Freshdesk ticket fills in the reference "#…"
+    await app.getByRole('button', { name: T.paste }).first().click();
+    await app.getByRole('textbox', { name: T.pasted }).fill('Laptop pickup\n#48213\nRequester\nSanne de Vries\nEmail\nsanne.devries@bluewater.example\nStatus\nOpen');
+    await app.getByRole('button', { name: T.fill, exact: true }).click();
+    await page.waitForTimeout(300);
+    const v2 = await app.locator('input').evaluateAll((els) => els.map((e) => e.value));
+    check(`${id}: Freshdesk ticket pasted (#48213, Sanne de Vries)`, v2.includes('#48213') && v2.includes('Sanne de Vries'), v2.slice(0, 6).join(' | '));
 
     // Switch language from the header
     await app.getByRole('radio', { name: T.lang, exact: true }).click();

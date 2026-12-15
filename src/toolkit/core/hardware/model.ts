@@ -88,7 +88,7 @@ export const DOC = {
   title: 'Hardware asset form',
   undersigned: 'Undersigned:',
   intro: `of ${BRAND.legalName}${BRAND.residence ? ` residing in ${BRAND.residence}` : ''} further mentioned as “${BRAND.docName}”, hereinafter referred to as employee:`,
-  rows: ['ID', 'E-mail', 'Phone number (optional)', 'ServiceNow reference', 'Current Device', 'New Device'],
+  rows: ['ID', 'E-mail', 'Phone number (optional)', `${BRAND.ticketSystem} reference`, 'Current Device', 'New Device'],
   typeNote: 'In case of leaver or swap laptop the device is handed in in good condition',
   continuation:
     'with all accessories and the user shall forfeit all the rights to the device after he hands it over to ODIDO. In case of joiner, leaver or swap the conditions in the articles, at the end of this user agreement are applicable.',
@@ -148,7 +148,7 @@ export function longDate(iso: string): string {
 }
 
 /**
- * "FULL NAME - LAPTOP.pdf", e.g. "Peter Janse - OLT-753X362.pdf".
+ * "FULL NAME - LAPTOP.pdf", e.g. "Peter Janse - 123456.pdf".
  * Uses the current device; for a joiner without a current device, the new device.
  */
 export function pdfFileName(f: Pick<HwForm, 'name' | 'currentDevice' | 'newDevice'>): string {

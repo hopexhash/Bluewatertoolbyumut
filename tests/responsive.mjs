@@ -15,9 +15,9 @@ mkdirSync(shots, { recursive: true });
 const HOST = 'https://toolkit.test/itsm/';
 const LANG = process.env.TK_LANG === 'en' ? 'en' : 'nl';
 const L = {
-  nl: { hide: 'Menu verbergen', show: 'Menu tonen', paste: 'Plakken uit ServiceNow', pasted: 'Geplakte ServiceNow-gegevens', fill: 'Invullen', skip: 'Overslaan', load: 'Laptoplijst laden', more: 'Meer', cancel: 'Annuleren', pdf: 'PDF maken',
+  nl: { hide: 'Menu verbergen', show: 'Menu tonen', paste: 'Plakken uit Freshdesk', pasted: 'Geplakte Freshdesk-gegevens', fill: 'Invullen', skip: 'Overslaan', load: 'Laptoplijst laden', more: 'Meer', cancel: 'Annuleren', pdf: 'PDF maken',
         sections: { Ticket: 'Ticket', 'Contact User': 'Contact opnemen', 'Update Ticket': 'Ticket bijwerken', Templates: 'Sjablonen', 'AI Assistant': 'AI-assistent', 'Hardware Forms': 'Hardwareformulieren', Settings: 'Instellingen' } },
-  en: { hide: 'Hide menu', show: 'Show menu', paste: 'Paste from ServiceNow', pasted: 'Pasted ServiceNow data', fill: 'Fill in', skip: 'Skip', load: 'Load laptop list', more: 'More', cancel: 'Cancel', pdf: 'Generate PDF',
+  en: { hide: 'Hide menu', show: 'Show menu', paste: 'Paste from Freshdesk', pasted: 'Pasted Freshdesk data', fill: 'Fill in', skip: 'Skip', load: 'Load laptop list', more: 'More', cancel: 'Cancel', pdf: 'Generate PDF',
         sections: { Ticket: 'Ticket', 'Contact User': 'Contact User', 'Update Ticket': 'Update Ticket', Templates: 'Templates', 'AI Assistant': 'AI Assistant', 'Hardware Forms': 'Hardware Forms', Settings: 'Settings' } },
 }[LANG];
 

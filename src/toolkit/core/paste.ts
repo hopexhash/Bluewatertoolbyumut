@@ -230,7 +230,7 @@ function fromRecord(rec: Flat): PastedData {
 
 type TextKey = FieldKey | 'firstName' | 'lastName' | 'fullName' | 'employeeNumber' | 'userId';
 const LABEL_MAP: [RegExp, TextKey][] = [
-  [/^(requested for|affected user|affected end user|aangevraagd voor|getroffen gebruiker|employee|medewerker|opened for)$/i, 'affected_user'],
+  [/^(requested for|affected user|affected end user|aangevraagd voor|getroffen gebruiker|employee|medewerker|opened for|requester|aanvrager|contact)$/i, 'affected_user'],
   [/^(first name|voornaam|given name)$/i, 'firstName'],
   [/^(last name|achternaam|surname|family name)$/i, 'lastName'],
   [/^(name|full name|naam|volledige naam)$/i, 'fullName'],
@@ -238,17 +238,17 @@ const LABEL_MAP: [RegExp, TextKey][] = [
   [/^(user id|user name|username|gebruikers-id|gebruikersnaam)$/i, 'userId'],
   [/^(caller|melder)$/i, 'caller'],
   [/^(number|nummer)$/i, 'number'],
-  [/^(short description|korte omschrijving)$/i, 'short_description'],
+  [/^(short description|korte omschrijving|subject|onderwerp)$/i, 'short_description'],
   [/^(description|omschrijving)$/i, 'description'],
   [/^(state|status)$/i, 'state'],
   [/^(priority|prioriteit)$/i, 'priority'],
   [/^(impact)$/i, 'impact'],
   [/^(urgency|urgentie)$/i, 'urgency'],
-  [/^(assignment group|toewijzingsgroep)$/i, 'assignment_group'],
-  [/^(assigned to|toegewezen aan)$/i, 'assigned_to'],
+  [/^(assignment group|toewijzingsgroep|group|groep)$/i, 'assignment_group'],
+  [/^(assigned to|toegewezen aan|agent)$/i, 'assigned_to'],
   [/^(configuration item|configuratie-item|ci)$/i, 'configuration_item'],
   [/^(e-?mail|email address|e-mailadres)$/i, 'email'],
-  [/^(mobile phone|business phone|phone|telefoon|mobiel|mobiele telefoon|zakelijke telefoon)$/i, 'phone'],
+  [/^(mobile phone|business phone|phone|telefoon|mobiel|mobiele telefoon|zakelijke telefoon|work phone|mobile|werktelefoon)$/i, 'phone'],
 ];
 
 /** Best-effort parsing of text copied from a ServiceNow page (Ctrl+A, Ctrl+C). */
@@ -284,6 +284,11 @@ function fromText(text: string): PastedData {
   if (!fields.number) {
     const m = TICKET_RE.exec(text);
     if (m) fields.number = m[0];
+  }
+  if (!fields.number) {
+    // Freshdesk style: "#12345"
+    const m = /(?:^|[\s(\[])#\s?(\d{2,9})\b/.exec(text);
+    if (m) fields.number = `#${m[1]}`;
   }
   if (!fields.email) {
     const m = /[\w.+-]+@[\w-]+\.[\w.-]+/.exec(text);

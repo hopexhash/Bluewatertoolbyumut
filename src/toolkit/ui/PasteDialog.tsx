@@ -6,6 +6,7 @@ import { useT } from '../i18n';
 import { useHw } from '../state/hwStore';
 import { useStore } from '../state/store';
 import { hardwareOnly } from '../env';
+import { BRAND } from '../../shared/brand';
 import { Button, cx, Field, Input, Modal, Notice, TextArea } from './components/ui';
 
 type Stage = 'record' | 'user';
@@ -126,7 +127,7 @@ export function PasteDialog() {
       }
     >
       <div className="space-y-6">
-        {stage === 'record' && (
+        {stage === 'record' && BRAND.pasteViaDownload && (
           <section>
             <div className="mb-2 flex items-center gap-2 text-control font-semibold">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-help text-white">1</span>
@@ -147,7 +148,7 @@ export function PasteDialog() {
           </Notice>
         )}
 
-        {stepLink && (
+        {stepLink && BRAND.pasteViaDownload && (
           <section className="rounded-xl border border-ink-200 bg-ink-25 p-4 dark:border-ink-700 dark:bg-ink-850">
             <div className="mb-2 flex items-center gap-2 text-control font-semibold">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-help text-white">2</span>
@@ -170,14 +171,16 @@ export function PasteDialog() {
         <section>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 text-control font-semibold">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-help text-white">3</span>
-              {t('Drop the file or paste the text here')}
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-help text-white">{BRAND.pasteViaDownload ? 3 : 1}</span>
+              {BRAND.pasteViaDownload ? t('Drop the file or paste the text here') : t('Open the ticket in ServiceNow, press Ctrl+A and Ctrl+C, and paste it here')}
             </div>
             <div className="flex gap-2">
               <input ref={fileRef} type="file" accept=".xml,.json,.txt,text/xml,application/json" className="hidden" aria-label={t('Choose file')} onChange={(e) => (e.target.files?.[0] && readFile(e.target.files[0]), (e.target.value = ''))} />
-              <Button size="sm" variant="secondary" icon={<FileUp size={14} />} onClick={() => fileRef.current?.click()}>
-                {t('Choose file')}
-              </Button>
+              {BRAND.pasteViaDownload && (
+                <Button size="sm" variant="secondary" icon={<FileUp size={14} />} onClick={() => fileRef.current?.click()}>
+                  {t('Choose file')}
+                </Button>
+              )}
               <Button size="sm" variant="secondary" icon={<ClipboardPaste size={14} />} onClick={fromClipboard}>
                 {t('Paste')}
               </Button>
@@ -201,12 +204,12 @@ export function PasteDialog() {
             }}
             className={cx('rounded-xl transition', dragOver && 'ring-2 ring-brand-500 ring-offset-2')}
           >
-            <TextArea rows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder={t('Drag the downloaded file here, or press Ctrl+V')} aria-label={t('Pasted ServiceNow data')} className="font-mono !text-help" />
+            <TextArea rows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder={BRAND.pasteViaDownload ? t('Drag the downloaded file here, or press Ctrl+V') : t('Press Ctrl+V to paste the copied ticket')} aria-label={t('Pasted ServiceNow data')} className="font-mono !text-help" />
           </div>
           {error && <p className="tk-help !text-rose-600">{error}</p>}
         </section>
 
-        {stage === 'record' && (
+        {stage === 'record' && BRAND.pasteViaDownload && (
           <Notice tone="gray" icon={<Info size={16} />}>
             {t('Download does not work? Open the ticket in ServiceNow, select the whole page (Ctrl+A), copy it (Ctrl+C) and paste it here. Check the result — not every field can be read that way.')}
           </Notice>

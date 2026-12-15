@@ -152,10 +152,11 @@ function Brand({ compact = false, small = false }: { compact?: boolean; small?: 
       {custom ? (
         <img src={custom} alt="Bluewater" className={cx('w-auto object-contain', small ? 'h-5 max-w-[72px]' : 'h-7 max-w-[110px]')} />
       ) : (
-        <BrandLogo height={small ? 18 : compact ? 20 : 24} showName={!small} className="shrink-0 text-ink-900 dark:text-ink-50" />
+        <BrandLogo height={small ? 15 : compact ? 18 : 22} className="shrink-0" />
       )}
-      <span className={cx('w-px shrink-0 bg-ink-200 dark:bg-ink-700', small ? 'h-6' : 'h-7')} />
-      <div className="flex min-w-0 flex-col leading-tight">
+      {/* Phones: the wide Bluewater wordmark alone (no room for the product name next to it). */}
+      {!small && <span className="h-7 w-px shrink-0 bg-ink-200 dark:bg-ink-700" />}
+      <div className={cx('min-w-0 flex-col leading-tight', small ? 'hidden' : 'flex')}>
         <span className={cx('whitespace-nowrap font-semibold', small ? 'text-body' : 'text-control')}>ITSM Toolkit</span>
         {!compact && <span className={cx('whitespace-nowrap text-ink-500 dark:text-ink-400', small ? 'text-micro' : 'text-micro')}>{t('Version')} {VERSION}</span>}
       </div>
