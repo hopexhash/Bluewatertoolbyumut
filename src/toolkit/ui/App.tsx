@@ -1,8 +1,9 @@
+import { RepliesTab } from './tabs/RepliesTab';
 import { encodeHandoff } from '../core/handoff';
 import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle, Check, CheckCircle2, ClipboardPen, FileText, Info, Maximize2, Minimize2, Minus, PhoneCall, RefreshCw,
-  Settings as SettingsIcon, Sparkles, Ticket, X, Laptop, Menu, PanelLeftClose, PanelLeftOpen, ArrowLeft, Eraser, Sun, Moon, PictureInPicture2,
+  Settings as SettingsIcon, Sparkles, Ticket, X, Laptop, Menu, PanelLeftClose, PanelLeftOpen, ArrowLeft, Eraser, Sun, Moon, PictureInPicture2, MessageSquareReply,
 } from 'lucide-react';
 import { getBoot, VERSION } from '../boot';
 import { useT } from '../i18n';
@@ -189,6 +190,43 @@ function MiniBar({ controls }: { controls: WindowControls }) {
   );
 }
 
+/** Hardware form ⇄ reply templates. */
+function SectionSwitch({ full = false }: { full?: boolean }) {
+  const t = useT();
+  const tab = useStore((s) => s.tab);
+  const setTab = useStore((s) => s.setTab);
+  const opts = [
+    { id: 'hardware' as const, label: t('Form'), icon: <Laptop size={15} /> },
+    { id: 'templates' as const, label: t('Replies'), icon: <MessageSquareReply size={15} /> },
+  ];
+  return (
+    <div role="tablist" aria-label={t('Sections')} className={cx('flex gap-0.5 rounded-lg bg-ink-100 p-0.5 dark:bg-ink-850', full && 'mb-4 w-full')}>
+      {opts.map((o) => {
+        const on = tab === o.id;
+        return (
+          <button
+            key={o.id}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            aria-label={o.label}
+            title={o.label}
+            onClick={() => setTab(o.id)}
+            className={cx(
+              'flex items-center justify-center gap-1.5 rounded-md px-2.5 text-help font-semibold transition',
+              full ? 'h-9 flex-1' : 'h-7',
+              on ? 'bg-white text-ink-900 shadow-card dark:bg-ink-700 dark:text-ink-50' : 'text-ink-600 hover:text-ink-900 dark:text-ink-400 dark:hover:text-ink-100',
+            )}
+          >
+            {o.icon}
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 /** Bookmark: opens the hardware form, with what is filled in, in its own browser window. */
 function PopOutButton() {
   const t = useT();
@@ -247,6 +285,7 @@ function HardwareOnlyActions({ narrow, width }: { narrow: boolean; width: number
   const inSettings = tab === 'settings';
   return (
     <div data-nodrag className={cx('ml-auto flex shrink-0 items-center', narrow ? 'gap-0.5' : 'gap-2.5')}>
+      {BRAND.replies && width >= 1024 && <SectionSwitch />}
       <LanguageSwitch size="sm" />
       {/* Below 1024px "Clear form" sits at the top of the form itself (see HardwareFormsTab). */}
       {!inSettings && width >= 1024 && isStandalone() && (
@@ -453,12 +492,14 @@ function Body({ width }: { width: number }) {
     return (
       <main key={tab} className={cx('min-h-0 min-w-0 flex-1 animate-tk-rise overflow-y-auto overflow-x-hidden bg-ink-50 dark:bg-ink-950', mobile ? 'px-4 pb-6 pt-5' : 'px-5 py-6 lg:px-7')}>
         <div className={cx('mx-auto', tab === 'settings' ? 'max-w-[760px]' : 'max-w-[1440px]')}>
+          {/* Below 1024px the Form / Replies switch sits here (no room in the header). */}
+          {BRAND.replies && width < 1024 && tab !== 'settings' && <SectionSwitch full />}
           {tab === 'settings' && (
             <Button variant="ghost" size="sm" icon={<ArrowLeft size={15} />} className="-ml-2 mb-3" onClick={() => setTab('hardware')}>
               {t('Back to the hardware form')}
             </Button>
           )}
-          {tab === 'settings' ? <SettingsTab /> : <HardwareFormsTab />}
+          {tab === 'settings' ? <SettingsTab /> : tab === 'templates' && BRAND.replies ? <RepliesTab /> : <HardwareFormsTab />}
         </div>
       </main>
     );

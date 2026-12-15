@@ -15,6 +15,8 @@ export const BRAND = {
   department: 'OSS Support / IT Helpdesk',
   /** Places offered on the form (one click); the first is the default. Any other place can still be typed. */
   locations: ['Hoofddorp', 'Aberdeen'],
+  /** Reply templates ("Replies" next to the hardware form) that go into the ticket's reply or note. */
+  replies: true,
   /** false = the form has no Employee ID field (Bluewater does not use it). */
   employeeId: false,
   /** Default place on the form. */

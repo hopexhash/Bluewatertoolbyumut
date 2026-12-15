@@ -26,6 +26,16 @@ const TICKET_PAGE = `<!doctype html><html><head><title>Laptop pickup : Bluewater
   <h2>Laptop pickup</h2><span>SR-48213</span>
   <aside><h3>Contact details</h3><div>Requester</div><div>Sanne de Vries</div><div>Email</div><div>sanne.devries@bluewater.example</div><div>Work phone</div><div>+31 20 123 4567</div></aside>
   <div>Agent</div><div>Umut Bagdatli</div>
+  <button id="reply">Reply</button> <button id="note">Add note</button>
+  <div id="replyBox" hidden><div id="replyEd" contenteditable="true" style="min-height:40px;border:1px solid #ccc"></div><button id="send">Send</button></div>
+  <div id="noteBox" hidden><div id="noteEd" contenteditable="true" style="min-height:40px;border:1px solid #ccc"></div><button id="saveNote">Save note</button></div>
+  <script>
+    window.__sent = 0;
+    document.getElementById('reply').onclick = () => (document.getElementById('replyBox').hidden = false);
+    document.getElementById('note').onclick = () => (document.getElementById('noteBox').hidden = false);
+    document.getElementById('send').onclick = () => window.__sent++;
+    document.getElementById('saveNote').onclick = () => window.__sent++;
+  </script>
 </body></html>`;
 
 const browser = await chromium.launch();
@@ -82,6 +92,27 @@ async function run(api) {
   await page.waitForTimeout(600);
   check('"Read ticket" reads the ticket again', (await host.locator('input').evaluateAll((els) => els.map((e) => e.value))).includes('Sanne de Vries'));
   await page.screenshot({ path: join(shots, 'freshservice-bookmark.png') });
+  // Replies: create a template, put it in the reply and in a note (never sent)
+  await host.getByRole('tab', { name: 'Replies' }).click();
+  await host.getByText('No reply templates yet').waitFor({ timeout: 5000 });
+  check('Replies: starts empty', true);
+  await host.getByRole('button', { name: 'New template' }).first().click();
+  await host.getByRole('textbox', { name: 'Template name' }).fill('Laptop ready');
+  await host.getByRole('textbox', { name: 'Template text' }).fill('Hi {first_name},\n\nYour laptop {laptop} is ready (ticket {ticket}).\n\nKind regards');
+  await host.getByRole('button', { name: 'Save', exact: true }).click();
+  const card = host.locator('section[aria-label="Laptop ready"]');
+  check('Replies: template filled from the ticket in the preview', (await card.innerText()).includes('Hi Sanne,') && (await card.innerText()).includes('104233') && (await card.innerText()).includes('#SR-48213'));
+  await card.getByRole('button', { name: 'Reply', exact: true }).click();
+  await page.waitForFunction(() => document.getElementById('replyEd').innerText.includes('Hi Sanne'), null, { timeout: 5000 }).catch(() => {});
+  const replyHtml = await page.evaluate(() => document.getElementById('replyEd').innerHTML);
+  check('Reply: opens the reply box and puts the filled-in text in', replyHtml.includes('Hi Sanne,') && replyHtml.includes('Your laptop 104233 is ready (ticket #SR-48213).'), replyHtml.slice(0, 120));
+  await card.getByRole('button', { name: 'Note', exact: true }).click();
+  await page.waitForFunction(() => document.getElementById('noteEd').innerText.includes('Hi Sanne'), null, { timeout: 5000 }).catch(() => {});
+  check('Note: opens the note box and puts the text in', (await page.evaluate(() => document.getElementById('noteEd').innerText)).includes('Your laptop 104233'));
+  check('never sends anything itself', (await page.evaluate(() => window.__sent)) === 0);
+  await page.screenshot({ path: join(shots, 'freshservice-replies.png') });
+  await host.getByRole('tab', { name: 'Form' }).click();
+
   // Pop out: the form, filled in, in its own window
   const [pop] = await Promise.all([ctx.waitForEvent('page'), host.getByRole('button', { name: 'Open in a separate window' }).click()]);
   await pop.locator('#root').getByRole('radiogroup', { name: 'Form type' }).waitFor({ timeout: 15000 });
