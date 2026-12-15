@@ -1,0 +1,113 @@
+// The Bluewater favourites-bar bookmark on a (mock) Freshdesk ticket page. Run `npm run build` first.
+import { createRequire } from 'node:module';
+import { readFileSync, mkdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const here = dirname(fileURLToPath(import.meta.url));
+const dist = join(here, '..', 'dist');
+const shots = join(here, 'screenshots');
+mkdirSync(shots, { recursive: true });
+const HOST = 'https://toolkit.test/bw/';
+const FD = 'https://bluewater.freshdesk.com';
+
+let passed = 0;
+const failed = [];
+const check = (name, ok, info = '') => {
+  if (ok) passed++;
+  else failed.push(name);
+  console.log(`${ok ? '✓' : '✗'} ${name}${info ? ` — ${info}` : ''}`);
+};
+
+const TICKET_PAGE = `<!doctype html><html><head><title>Laptop pickup : Bluewater</title></head><body>
+  <header>Bluewater support · Tickets</header>
+  <h2>Laptop pickup</h2><span>#48213</span>
+  <aside><h3>Contact details</h3><div>Requester</div><div>Sanne de Vries</div><div>Email</div><div>sanne.devries@bluewater.example</div><div>Work phone</div><div>+31 20 123 4567</div></aside>
+  <div>Agent</div><div>Umut Bagdatli</div>
+</body></html>`;
+
+const browser = await chromium.launch();
+async function run(api) {
+  const ctx = await browser.newContext({ viewport: { width: 1500, height: 950 }, locale: 'en-GB' });
+  await ctx.route('https://toolkit.test/**', async (route) => {
+    const p = new URL(route.request().url()).pathname.replace('/bw/', '');
+    const types = { html: 'text/html', css: 'text/css', js: 'text/javascript', woff2: 'font/woff2', woff: 'font/woff', json: 'application/json' };
+    try {
+      await route.fulfill({ body: readFileSync(join(dist, p)), contentType: types[p.split('.').pop()] || 'application/octet-stream' });
+    } catch {
+      await route.fulfill({ status: 404, body: '' });
+    }
+  });
+  await ctx.route(`${FD}/**`, (route) => {
+    const u = new URL(route.request().url());
+    if (u.pathname.startsWith('/api/')) {
+      if (api && u.pathname === '/api/_/tickets/48213') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ticket: { id: 48213, subject: 'Laptop pickup', requester: { name: 'Sanne de Vries', email: 'sanne.devries@bluewater.example', mobile: '+31 6 1234 5678' } } }) });
+      return route.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
+    }
+    return route.fulfill({ status: 200, contentType: 'text/html', body: TICKET_PAGE });
+  });
+  const page = await ctx.newPage();
+  await page.goto(`${HOST}bookmark.html`);
+  const href = await page.locator('#bm').getAttribute('href');
+  const code = decodeURIComponent(href.replace(/^javascript:/, ''));
+  return { ctx, page, code };
+}
+
+// 1) Freshdesk returns the ticket (agent session) → form filled from it
+{
+  const { ctx, page, code } = await run(true);
+  check('bookmark page offers a draggable favourite', code.includes('freshdesk.com'));
+  await page.goto(`${FD}/a/tickets/48213`);
+  await page.evaluate(code);
+  const host = page.locator('#bluewater-toolkit-host');
+  await host.getByRole('radiogroup', { name: 'Form type' }).waitFor({ timeout: 15000 });
+  check('opens the hardware form on the Freshdesk ticket (no permission question)', true);
+  await page.waitForTimeout(800);
+  const vals = await host.locator('input').evaluateAll((els) => els.map((e) => e.value));
+  check('ticket read automatically: requester name', vals.includes('Sanne de Vries'), vals.slice(0, 6).join(' | '));
+  check('ticket read automatically: email', vals.includes('sanne.devries@bluewater.example'));
+  check('ticket read automatically: reference #48213', vals.includes('#48213'));
+  const text = await host.evaluate((h) => [...h.shadowRoot.children].filter((e) => e.tagName !== 'STYLE').map((e) => e.innerText || e.textContent).join('\n'));
+  check('only the hardware form (no ServiceNow ticket tabs)', text.includes('Form type') && !/Contact User|Update Ticket|AI Assistant/.test(text));
+  check('labels say Freshdesk', /Freshdesk/.test(text) && !/ServiceNow/.test(text));
+  const sn = text.indexOf('ServiceNow'); if (sn >= 0) console.log('   ServiceNow at:', JSON.stringify(text.slice(Math.max(0, sn - 80), sn + 40)));
+  await page.screenshot({ path: join(shots, 'freshdesk-bookmark.png') });
+  await ctx.close();
+}
+
+// 2) No ticket data from Freshdesk → reads the text on the page
+{
+  const { ctx, page, code } = await run(false);
+  await page.goto(`${FD}/a/tickets/48213`);
+  await page.evaluate(code);
+  const host = page.locator('#bluewater-toolkit-host');
+  await host.getByRole('radiogroup', { name: 'Form type' }).waitFor({ timeout: 15000 });
+  await page.waitForTimeout(800);
+  const vals = await host.locator('input').evaluateAll((els) => els.map((e) => e.value));
+  check('fallback: reads requester and ticket number from the page text', vals.includes('Sanne de Vries') && vals.includes('#48213'), vals.slice(0, 6).join(' | '));
+  await ctx.close();
+}
+
+// 3) Not Freshdesk → refuses
+{
+  const { ctx, page, code } = await run(true);
+  let msg = '';
+  page.on('dialog', async (d) => {
+    msg = d.message();
+    await d.dismiss();
+  });
+  await page.goto(`${HOST}hardware.html`);
+  await page.evaluate(code);
+  await page.waitForTimeout(300);
+  check('other websites: the favourite refuses', /only works on/.test(msg), msg);
+  await ctx.close();
+}
+
+await browser.close();
+if (failed.length) {
+  console.log(`\n✗ ${failed.length} Freshdesk check(s) failed`);
+  process.exit(1);
+}
+console.log(`\n${passed}/${passed} Freshdesk checks passed.`);

@@ -15,8 +15,8 @@ export const BRAND = {
   department: 'OSS Support / IT Helpdesk',
   /** Default place on the form. */
   defaultLocation: 'The Hague',
-  /** Company ServiceNow address(es) that open without a permission question. TODO: add Bluewater's, e.g. "bluewater.service-now.com". */
-  serviceNowHosts: [] as string[],
+  /** Ticket-system addresses where the bookmark works and opens without a permission question ("*." = any subdomain). */
+  serviceNowHosts: ['*.freshdesk.com'] as string[],
   /** Address of the SharePoint laptop list ("Check in SharePoint"). TODO: add Bluewater's list. Empty = ask the user to set it. */
   laptopListUrl: '',
   /** Laptop names start with these prefixes (used to recognise device names in pasted text). Bluewater: plain numbers, no prefix. */

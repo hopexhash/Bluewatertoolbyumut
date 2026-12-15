@@ -43,6 +43,7 @@ const loader = `/* ITSM Toolkit loader v${version} (${builtAt}) */
   w.__BWTK_FORCE = false;
   var s = document.createElement('script');
   s.src = base + FILE;
+  s.charset = 'utf-8'; // the bundle is UTF-8, whatever the host page's encoding
   s.async = true;
   s.onerror = function () { alert('ITSM Toolkit: failed to load ' + base + FILE); };
   (document.head || document.documentElement).appendChild(s);

@@ -40,7 +40,7 @@ export function SettingsTab() {
     <div>
       <SectionHeader title={t('Settings')} description={t('Personalise the toolkit. Changes are saved automatically.')} />
       <div className="mb-6 flex flex-wrap gap-1 rounded-2xl bg-ink-100 p-1 dark:bg-ink-850" role="tablist">
-        {SECTIONS.filter((s) => !(isStandalone() && s.id === 'servicenow') && !(hardwareOnly() && (s.id === 'ai' || s.id === 'history'))).map((s) => (
+        {SECTIONS.filter((s) => !((isStandalone() || hardwareOnly()) && s.id === 'servicenow') && !(hardwareOnly() && (s.id === 'ai' || s.id === 'history'))).map((s) => (
           <button
             key={s.id}
             type="button"

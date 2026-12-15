@@ -122,7 +122,7 @@ export function App() {
   const dark = useDarkMode();
   const authorized = useAuthorized();
   const phase = useOpenState();
-  useAutoRescan(authorized && !isStandalone());
+  useAutoRescan(authorized && !isStandalone() && !hardwareOnly());
 
   if (phase === 'closed') return null;
   return (
@@ -216,7 +216,7 @@ function HardwareOnlyActions({ narrow, width }: { narrow: boolean; width: number
     <div data-nodrag className={cx('ml-auto flex shrink-0 items-center', narrow ? 'gap-0.5' : 'gap-2.5')}>
       <LanguageSwitch size="sm" />
       {/* Below 1024px "Clear form" sits at the top of the form itself (see HardwareFormsTab). */}
-      {!inSettings && width >= 1024 && (
+      {!inSettings && width >= 1024 && isStandalone() && (
         <Button
           variant="secondary"
           icon={<Eraser size={16} />}
@@ -238,11 +238,12 @@ function HardwareOnlyActions({ narrow, width }: { narrow: boolean; width: number
       >
         <SettingsIcon size={18} />
       </IconButton>
-      {!narrow && (
+      {!narrow && isStandalone() && (
         <Button variant="primary" icon={<ClipboardPaste size={16} />} className="shrink-0" onClick={() => useStore.getState().setPasteOpen(true)}>
           {t('Paste from ServiceNow')}
         </Button>
       )}
+
     </div>
   );
 }
@@ -315,7 +316,7 @@ function Header({ controls, authorized }: { controls: WindowControls; authorized
           </div>
         )
       )}
-      {hardwareOnly() ? null : isStandalone() ? (
+      {hardwareOnly() && isStandalone() ? null : isStandalone() ? (
         <Button
           variant="primary"
           size={narrow ? 'sm' : 'md'}
@@ -329,7 +330,7 @@ function Header({ controls, authorized }: { controls: WindowControls; authorized
       ) : (
       <div className="flex items-center gap-0.5">
         {authorized && (
-          <IconButton label={t('Read the ticket again')} onClick={() => rescan()}>
+          <IconButton label={t('Read the ticket again')} onClick={() => (hardwareOnly() ? useHw.getState().importFromServiceNow() : rescan())}>
             <RefreshCw size={17} className={cx(scanning && 'animate-spin')} />
           </IconButton>
         )}

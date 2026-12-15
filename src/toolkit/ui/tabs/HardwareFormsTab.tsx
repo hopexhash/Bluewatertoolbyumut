@@ -366,9 +366,10 @@ export function HardwareFormsTab() {
   const headerBlock = compact ? (
     <>
       {/* The header only has room for "Paste" from 560px and "Clear form" from 1024px wide; below that they sit here. */}
-      {vw < 1024 && (
-        <div className={cx('grid gap-2', vw < 560 && rootW >= 480 ? 'grid-cols-2' : vw < 560 ? 'grid-cols-1' : 'flex justify-end')}>
-          {vw < 560 && (
+      {/* Web page: below 1024px the header has no room for these. Bookmarklet window: "Clear form" always sits here. */}
+      {(isStandalone() ? vw < 1024 : rootW > 0) && (
+        <div className={cx('grid gap-2', isStandalone() && vw < 560 && rootW >= 480 ? 'grid-cols-2' : isStandalone() && vw < 560 ? 'grid-cols-1' : 'flex justify-end')}>
+          {isStandalone() && vw < 560 && (
             <Button variant="secondary" className="w-full" icon={<ClipboardPaste size={16} />} onClick={() => useStore.getState().setPasteOpen(true)}>
               {t('Paste from ServiceNow')}
             </Button>

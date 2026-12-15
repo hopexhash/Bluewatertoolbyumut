@@ -1,3 +1,5 @@
+import { setHardwareOnly } from './env';
+import { BRAND } from '../shared/brand';
 import { createRoot, type Root } from 'react-dom/client';
 import css from './toolkit.css?inline';
 import { App } from './ui/App';
@@ -34,6 +36,11 @@ function openSection(section?: string) {
 
 function mount(): Api {
   registerFonts();
+  // Bluewater works in Freshdesk: the bookmarklet opens just the hardware form on the Freshdesk page.
+  if (BRAND.ticketSystem !== 'ServiceNow') {
+    setHardwareOnly(true);
+    useStore.getState().setTab('hardware');
+  }
   openSection(getBoot().open);
   document.getElementById(HOST_ID)?.remove();
   const host = document.createElement('div');

@@ -45,7 +45,7 @@ export function buildBookmarklet(baseUrl: string, domains: string[], opts: Bookm
     `(function(){` +
     `var h=location.hostname.toLowerCase(),a=${JSON.stringify(list)},ok=false,i,d;` +
     `for(i=0;i<a.length;i++){d=a[i];if(d===h||(d.charAt(0)==='*'&&h.slice(-(d.length-1))===d.slice(1)))ok=true}` +
-    `if(!ok){alert('ITSM Toolkit: '+h+' is not an authorized ServiceNow instance.');return}` +
+    `if(!ok){alert('ITSM Toolkit: this bookmark only works on your ticket system ('+a.join(', ')+'), not on '+h+'.');return}` +
     `window.__BWTK_BOOT={base:${JSON.stringify(base)},bv:${BOOKMARKLET_PROTOCOL},domains:a${opts.open ? `,open:${JSON.stringify(opts.open.replace(/[^a-z]/g, ''))}` : ''}};` +
     `var s=document.createElement('script');s.src=${src};` +
     `s.onerror=function(){alert('ITSM Toolkit could not be loaded from '+${JSON.stringify(base)}+'. The host may be unreachable or this page blocks external scripts (Content-Security-Policy).')};` +
